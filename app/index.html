@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard" aria-labelledby="dashboard-title">
+      <header class="dashboard-header">
+        <p class="eyebrow">Team overview</p>
+        <h1 id="dashboard-title">Project Pulse</h1>
+        <p class="dashboard-description">
+          A quick view of active projects, owners, status, and recent activity for contributors.
+        </p>
+      </header>
+
+      <section class="project-summary" aria-label="Project summary">
+        <p id="project-count">Loading project summary…</p>
+      </section>
+
+      <section class="projects-section" aria-label="Projects">
+        <div id="project-list" class="project-list" aria-live="polite">
+          <p class="loading-state" role="status">Loading projects…</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const projectList = document.getElementById("project-list");
+      const projectCount = document.getElementById("project-count");
+
+      function setState(className, message) {
+        projectList.replaceChildren();
+        const state = document.createElement("p");
+        state.className = className;
+        state.setAttribute("role", className === "error-state" ? "alert" : "status");
+        state.textContent = message;
+        projectList.append(state);
+        projectCount.textContent = message;
+      }
+
+      function createDetail(label, value) {
+        const detail = document.createElement("p");
+        detail.className = "project-detail";
+
+        const detailLabel = document.createElement("span");
+        detailLabel.className = "detail-label";
+        detailLabel.textContent = `${label}:`;
+
+        detail.append(detailLabel, ` ${value}`);
+        return detail;
+      }
+
+      function createBadge(className, value) {
+        const badge = document.createElement("span");
+        badge.className = className;
+        badge.textContent = value;
+        badge.dataset[className] = value.toLowerCase();
+        return badge;
+      }
+
+      function renderProjects(projects) {
+        if (!Array.isArray(projects) || projects.length === 0) {
+          setState("empty-state", "No projects to show yet.");
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        projects.forEach((project) => {
+          const card = document.createElement("article");
+          card.className = "project-card";
+
+          const heading = document.createElement("h2");
+          heading.className = "project-name";
+          heading.textContent = project.name || "Unnamed project";
+
+          const details = document.createElement("div");
+          details.className = "project-details";
+          details.append(
+            createDetail("Owner", project.owner || "Unassigned"),
+          );
+          const statusDetail = createDetail("Status", "");
+          statusDetail.append(createBadge("status", project.status || "Unknown"));
+          const activityDetail = createDetail("Recent activity", project.recentActivity || "No recent activity");
+          const priorityDetail = createDetail("Priority", "");
+          priorityDetail.append(createBadge("priority", project.priority || "Unspecified"));
+          details.append(statusDetail, activityDetail, priorityDetail);
+
+          card.append(heading, details);
+          fragment.append(card);
+        });
+
+        projectList.replaceChildren(fragment);
+        projectCount.textContent = `${projects.length} ${projects.length === 1 ? "project" : "projects"}`;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error(`Unable to load project data (${response.status})`);
+          }
+
+          let data;
+          try {
+            data = await response.json();
+          } catch (error) {
+            setState("error-state", "Project data could not be read because it is malformed.");
+            return;
+          }
+
+          if (!data || !Object.prototype.hasOwnProperty.call(data, "projects")) {
+            setState("error-state", "Project data is missing the projects array.");
+            return;
+          }
+          if (!Array.isArray(data.projects)) {
+            setState("error-state", "Project data is invalid: projects must be an array.");
+            return;
+          }
+
+          renderProjects(data.projects);
+        } catch (error) {
+          setState("error-state", "Project data could not be loaded. Please try again.");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

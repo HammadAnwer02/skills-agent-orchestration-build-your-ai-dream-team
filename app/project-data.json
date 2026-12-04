@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Website Redesign",
+      "owner": "Maya Chen",
+      "status": "In Progress",
+      "recentActivity": "Updated the responsive navigation prototype",
+      "priority": "High"
+    },
+    {
+      "name": "Contributor Portal",
+      "owner": "Jordan Lee",
+      "status": "In Review",
+      "recentActivity": "Completed account settings accessibility review",
+      "priority": "Medium"
+    },
+    {
+      "name": "Data Pipeline Refresh",
+      "owner": "Samira Patel",
+      "status": "Active",
+      "recentActivity": "Added monitoring for the nightly reporting job",
+      "priority": "High"
+    },
+    {
+      "name": "Mobile Release",
+      "owner": "Theo Martinez",
+      "status": "Planning",
+      "recentActivity": "Finalized beta testing assignments",
+      "priority": "Low"
+    }
+  ]
+}
